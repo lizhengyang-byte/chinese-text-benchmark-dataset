@@ -1,0 +1,54 @@
+name: build-dataset
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-dataset
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install -q pandas pyarrow huggingface_hub
+
+      - name: Fetch raw data
+        run: python scripts/fetch_data.py --raw raw
+
+      - name: Build unified dataset
+        run: python scripts/build.py --raw raw --out data
+
+      - name: Self-check
+        run: |
+          python - <<'PY'
+          import json
+          rows = [json.loads(l) for l in open('data/all.jsonl', encoding='utf-8')]
+          assert len(rows) > 25000, len(rows)
+          assert all(r['question'] and r['answer'] for r in rows)
+          print('total', len(rows))
+          PY
+
+      - name: Commit dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data stats.json
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "chore: rebuild unified dataset"
+            git push
+          fi

@@ -1,0 +1,33 @@
+{
+  "raw_total": 29640,
+  "total": 29572,
+  "duplicates_removed": 68,
+  "by_benchmark": {
+    "C-Eval": {
+      "count": 13942,
+      "subsets": 52
+    },
+    "CMMLU": {
+      "count": 11913,
+      "subsets": 67
+    },
+    "AGIEval": {
+      "count": 3362,
+      "subsets": 11
+    },
+    "M3KE": {
+      "count": 355,
+      "subsets": 71
+    }
+  },
+  "by_type": {
+    "single_choice": 29449,
+    "fill_blank": 116,
+    "multi_choice": 7
+  },
+  "by_split": {
+    "dev": 950,
+    "test": 27277,
+    "val": 1345
+  }
+}
